@@ -127,7 +127,18 @@ public class MemberController {
         if (m.getUserId() != null) users.deleteById(m.getUserId());
         return ResponseEntity.noContent().build();
     }
-
+/** Activate member membership upon successful Razorpay payment verification */
+    @PostMapping("/activate-plan")
+    @Transactional
+    public Member activatePlanAfterPayment(@RequestParam String username, @RequestParam Long planId) {
+        Member m = members.findAll().stream()
+                .filter(member -> member.getEmail().equalsIgnoreCase(username) || member.getName().equalsIgnoreCase(username))
+                .findFirst()
+                .orElseThrow(() -> notFound("Member profile not found for user: " + username));
+        
+        applyPlan(m, planId, null);
+        return members.save(m);
+    }
     // ---------------------------------------------------------------- helpers
 
     /** Resolve the plan by id (preferred) or by name, then set plan name and dates. */

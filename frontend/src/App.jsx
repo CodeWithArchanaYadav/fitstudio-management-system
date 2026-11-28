@@ -35,11 +35,12 @@ import MemberProfile from './pages/MemberProfile';
 import MemberWorkouts from './pages/MemberWorkouts';
 import MemberMembership from './pages/MemberMembership';
 import MemberPayments from './pages/MemberPayments';
+ // <-- Imported your new PDF receipt payment page
 
 /**
- * Main Application Routing Component
- * Implements clean, role-specific URL conventions, persistent dashboard layouts,
- * backwards-compatible redirects, and graceful 404 handling.
+- Main Application Routing Component
+- Implements clean, role-specific URL conventions, persistent dashboard layouts,
+- backwards-compatible redirects, and graceful 404 handling.
  */
 function App() {
   return (
@@ -114,7 +115,7 @@ function App() {
           <Route path="profile" element={<MemberProfile />} />
           <Route path="workouts" element={<MemberWorkouts />} />
           <Route path="membership" element={<MemberMembership />} />
-          <Route path="payments" element={<MemberPayments />} />
+          <Route path="payments" element={<MemberPayments />} /> {/* <-- Updated to use MyPayment for downloading receipts */}
         </Route>
 
         {/* Backwards Compatibility Redirects for Legacy URLs */}

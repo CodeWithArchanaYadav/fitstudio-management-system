@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import MembershipCheckout from '../components/MembershipCheckout';
 
 /** Helper to format date strings */
 function formatDate(dateStr) {
@@ -169,13 +170,18 @@ function MemberMembership() {
             {loading ? 'Loading membership details…' : 'No active membership subscription linked to your account.'}
           </p>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.92rem', maxWidth: '500px', margin: '0 auto 1.5rem auto' }}>
-            To activate or renew your membership pass, speak with the front desk staff at FitStudio.
+            To activate or renew your membership pass, select a plan below or speak with the front desk staff at FitStudio.
           </p>
           <Link to="/member/dashboard" className="btn btn-secondary btn-sm">
             ← Return to Dashboard
           </Link>
         </div>
       )}
+
+      {/* Razorpay Membership Plan Checkout */}
+      <div style={{ marginTop: '1.5rem' }}>
+        <MembershipCheckout />
+      </div>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../services/api';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 /** Helper to format ISO date string */
 function formatDateTime(iso) {
@@ -14,16 +16,15 @@ function formatDateTime(iso) {
 }
 
 /**
- * MemberPayments Page
- * Dedicated view of the member's payment transactions, receipts, and invoices.
- * Shows prices in Indian Rupees (₹).
- * Connected to live backend /api/payments.
- * Accessible at /member/payments under DashboardLayout.
+- MemberPayments Page
+- Dedicated view of the member's payment transactions, receipts, and invoices.
+- Shows prices in Indian Rupees (₹).
+- Connected to live backend /api/payments.
+- Accessible at /member/payments under DashboardLayout.
  */
 function MemberPayments() {
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [downloadNotice, setDownloadNotice] = useState('');
   const [errorNotice, setErrorNotice] = useState('');
 
   useEffect(() => {
@@ -48,10 +49,61 @@ function MemberPayments() {
     };
   }, []);
 
-  const handleDownload = (invoiceNumber) => {
-    setDownloadNotice(
-      `Receipt ${invoiceNumber} preview generated. PDF export will be enabled when connected to receipt services.`
-    );
+  const downloadReceiptPDF = (pay) => {
+    const doc = new jsPDF();
+
+    // Header Branding Background
+    doc.setFillColor(29, 78, 216);
+    doc.rect(0, 0, 210, 35, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(22);
+    doc.setFont('helvetica', 'bold');
+    doc.text('FITSTUDIO GYM & FITNESS', 14, 22);
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Official Payment Receipt', 150, 22);
+
+    // Invoice Details Section
+    doc.setTextColor(31, 41, 55);
+    doc.setFontSize(12);
+    doc.setFont('helvetica', 'bold');
+    doc.text('INVOICE DETAILS', 14, 48);
+
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    const formattedDate = formatDateTime(pay.paymentDate);
+
+    doc.text(`Invoice Number: ${pay.invoiceNumber || `INV-${pay.id}`}`, 14, 56);
+    doc.text(`Date & Time: ${formattedDate}`, 14, 63);
+    doc.text(`Member Account: ${pay.username || localStorage.getItem('userEmail') || 'Authenticated Member'}`, 14, 70);
+    doc.text(`Razorpay Payment ID: ${pay.razorpayPaymentId || 'N/A'}`, 14, 77);
+
+    // Transaction Summary Table
+    autoTable(doc, {
+      startY: 86,
+      head: [['Description', 'Payment Mode', 'Status', 'Amount (INR)']],
+      body: [
+        [
+          pay.notes || 'Membership Fee',
+          pay.paymentMethod || 'Razorpay',
+          (pay.status || 'SUCCESS').toUpperCase(),
+          `Rs. ${Number(pay.amount || 0).toLocaleString('en-IN')}`,
+        ],
+      ],
+      theme: 'grid',
+      headStyles: { fillColor: [29, 78, 216], textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 10, cellPadding: 5 },
+    });
+
+    // Footer Note
+    const finalY = doc.lastAutoTable.finalY + 15;
+    doc.setFontSize(9);
+    doc.setTextColor(107, 114, 128);
+    doc.text('Thank you for training with FitStudio! This is a computer-generated receipt.', 14, finalY);
+
+    // Save PDF
+    doc.save(`${pay.invoiceNumber || 'FitStudio_Receipt'}.pdf`);
   };
 
   return (
@@ -62,7 +114,7 @@ function MemberPayments() {
             Payment History & Invoices
           </h1>
           <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
-            Review past membership fees, invoices, and payment receipts in Indian Rupees (₹)
+            Review past membership fees, invoices, and download official payment receipts in Indian Rupees (₹)
           </p>
         </div>
       </div>
@@ -70,12 +122,6 @@ function MemberPayments() {
       {errorNotice && (
         <div className="notice-box notice-error mb-3">
           {errorNotice}
-        </div>
-      )}
-
-      {downloadNotice && (
-        <div className="notice-box notice-warning mb-3">
-          {downloadNotice}
         </div>
       )}
 
@@ -145,9 +191,9 @@ function MemberPayments() {
                       <button
                         type="button"
                         className="btn btn-secondary btn-sm"
-                        onClick={() => handleDownload(pay.invoiceNumber)}
+                        onClick={() => downloadReceiptPDF(pay)}
                       >
-                        Receipt
+                        Download PDF
                       </button>
                     </td>
                   </tr>
