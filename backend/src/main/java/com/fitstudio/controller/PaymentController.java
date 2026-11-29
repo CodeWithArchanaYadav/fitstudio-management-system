@@ -17,13 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-<<<<<<< HEAD
 @RequestMapping("/api/payments")
 @CrossOrigin(origins = "http://localhost:3000") // Adjust port if your React app runs on a different port
-=======
-@RequestMapping({"/api/payment", "/api/payments"}) // Handles both singular and plural paths
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
->>>>>>> 9a35a3a (Fix front-desk payment POST endpoint and add PDF receipt download)
 public class PaymentController {
 
     @Autowired

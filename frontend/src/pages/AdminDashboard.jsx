@@ -10,14 +10,10 @@ import { api } from '../services/api';
  */
 
 function AdminDashboard() {
-<<<<<<< HEAD
 
   const [loading, setLoading] = useState(false);
-
-=======
-  const [loading, setLoading] = useState(false);
->>>>>>> 9a35a3a (Fix front-desk payment POST endpoint and add PDF receipt download)
   const [notice, setNotice] = useState('');
+
   const [stats, setStats] = useState({
     totalMembers: 0,
     activeMembers: 0,
@@ -130,44 +126,6 @@ function AdminDashboard() {
         </div>
       </div>
 
-      <div className="card mb-3">
-        <div className="card-header">
-          <h2 className="card-title">Recently Registered Members</h2>
-          <Link to="/admin/members" className="btn btn-secondary btn-sm">View all members</Link>
-        </div>
-        <div className="table-container">
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Member ID</th>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Plan</th>
-                <th>Joined</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentMembers.length ? recentMembers.map((member) => (
-                <tr key={member.id}>
-                  <td>{member.id}</td>
-                  <td>{member.fullName || member.name}</td>
-                  <td>{member.email}</td>
-                  <td>{member.plan || '—'}</td>
-                  <td>{member.joinedDate || '—'}</td>
-                  <td>{member.status}</td>
-                </tr>
-              )) : (
-                <tr>
-                  <td colSpan="6" style={{ textAlign: 'center', color: 'var(--color-text-muted)' }}>
-                    No members registered yet.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      </div>
 
       <div className="grid-2">
         {/* Facility Status Card */}
