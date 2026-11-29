@@ -17,13 +17,8 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-<<<<<<< HEAD
-@RequestMapping("/api/payments")
-@CrossOrigin(origins = "http://localhost:3000") // Adjust port if your React app runs on a different port
-=======
-@RequestMapping({"/api/payment", "/api/payments"}) // Handles both singular and plural paths
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"}, allowCredentials = "true")
->>>>>>> 9a35a3a (Fix front-desk payment POST endpoint and add PDF receipt download)
+@RequestMapping({"/api/payment", "/api/payments"})
+@CrossOrigin(origins = "*")
 public class PaymentController {
 
     @Autowired
@@ -32,7 +27,7 @@ public class PaymentController {
     @Autowired
     private PaymentRepository paymentRepository;
 
-    // 1. Endpoint to create a Razorpay order
+    // 1. Endpoint to create a Razorpay order -> POST /api/payment/create-order
     @PostMapping("/create-order")
     public ResponseEntity<?> createOrder(@RequestBody OrderRequest orderRequest) {
         try {
@@ -44,7 +39,7 @@ public class PaymentController {
         }
     }
 
-    // 2. Endpoint to verify payment signature and save to database
+    // 2. Endpoint to verify payment signature and save to database -> POST /api/payment/verify
     @PostMapping("/verify")
     public ResponseEntity<?> verifyPayment(@RequestBody PaymentVerificationRequest request, Principal principal) {
         boolean isVerified = paymentService.verifyPaymentSignature(
@@ -70,12 +65,12 @@ public class PaymentController {
         }
     }
 
-    // 3. Endpoint to record manual front-desk payments (Resolves HTTP 405 Method Not Allowed)
+    // 3. Endpoint to record manual front-desk payments -> POST /api/payment
     @PostMapping
     public ResponseEntity<?> recordFrontDeskPayment(@RequestBody Payment payment, Principal principal) {
         try {
             String username = (principal != null) ? principal.getName() : "Receptionist";
-            
+
             if (payment.getUsername() == null || payment.getUsername().isBlank()) {
                 payment.setUsername(username);
             }
@@ -101,7 +96,7 @@ public class PaymentController {
         }
     }
 
-    // 4. Endpoint to fetch payment history
+    // 4. Endpoint to fetch payment history -> GET /api/payment
     @GetMapping
     public ResponseEntity<List<Payment>> getPaymentHistory(Principal principal) {
         try {

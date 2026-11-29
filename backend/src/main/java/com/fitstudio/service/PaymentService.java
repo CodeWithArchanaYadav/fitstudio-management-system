@@ -23,13 +23,6 @@ public class PaymentService {
     @Value("${razorpay.key.id}")
     private String keyId;
 
-<<<<<<< HEAD
-    public PaymentService(
-            @Value("${RAZORPAY_KEY_ID:rzp_test_dummy123}") String keyId,
-            @Value("${RAZORPAY_KEY_SECRET:dummySecretKey123}") String keySecret) {
-        this.keyId = keyId;
-        this.keySecret = keySecret;
-=======
     @Value("${razorpay.key.secret}")
     private String keySecret;
 
@@ -48,7 +41,6 @@ public class PaymentService {
         } catch (Exception e) {
             System.err.println("Failed to initialize Razorpay client: " + e.getMessage());
         }
->>>>>>> 9a35a3a (Fix front-desk payment POST endpoint and add PDF receipt download)
     }
 
     // 1. Create order on Razorpay

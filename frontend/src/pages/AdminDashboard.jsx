@@ -10,13 +10,7 @@ import { api } from '../services/api';
  */
 
 function AdminDashboard() {
-<<<<<<< HEAD
 
-  const [loading, setLoading] = useState(false);
-
-=======
-  const [loading, setLoading] = useState(false);
->>>>>>> 9a35a3a (Fix front-desk payment POST endpoint and add PDF receipt download)
   const [notice, setNotice] = useState('');
   const [stats, setStats] = useState({
     totalMembers: 0,
