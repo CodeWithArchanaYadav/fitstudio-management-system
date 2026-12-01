@@ -346,7 +346,13 @@ export const api = {
 
   // ----- Member portal (MEMBER) -------------------------------------------
   getMyMembership: () => request('/me/membership'),
-  getMyTrainer: () => request('/me/trainer'),
+  getMyTrainer: async () => {
+    const res = await request('/me/trainer');
+    if (!res.success && res.status === 404) {
+      return { success: true, status: 200, data: null };
+    }
+    return res;
+  },
   getMyWorkouts: () => request('/me/workouts'),
 
   // ----- Payments (connected to backend /api/payments & /api/payment) -----

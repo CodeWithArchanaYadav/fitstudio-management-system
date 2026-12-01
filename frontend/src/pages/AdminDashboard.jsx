@@ -9,8 +9,8 @@ import { api } from '../services/api';
  * Renders within the shared DashboardLayout.
  */
 function AdminDashboard() {
-
   const [notice, setNotice] = useState('');
+  const [loading, setLoading] = useState(true);
 
   const [stats, setStats] = useState({
     totalMembers: 0,
@@ -145,49 +145,41 @@ function AdminDashboard() {
         </div>
       </div>
 
-<<<<<<< HEAD
-      {/* Facility Status Card */}
-      <div className="grid-2 mb-3">
-=======
-
-      <div className="grid-2">
-        {/* Facility Status Card */}
->>>>>>> 698a8848580244b53612750c6e34524be4ba4704
-        <div className="card" style={{ marginBottom: 0 }}>
-          <div className="card-header">
-            <h2 className="card-title">Facility Information & Operational Status</h2>
-          </div>
-          <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>
-            Current operating state of FitStudio facility zones:
-          </p>
-          <div className="table-container">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Facility Area</th>
-                  <th>Operational Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Gym Floor & Resistance Racks</td>
-                  <td><span className="badge badge-green">Operational</span></td>
-                </tr>
-                <tr>
-                  <td>Cardio & Functional Turf Studio</td>
-                  <td><span className="badge badge-green">Operational</span></td>
-                </tr>
-                <tr>
-                  <td>Locker Rooms & Steam Recovery</td>
-                  <td><span className="badge badge-green">Open</span></td>
-                </tr>
-                <tr>
-                  <td>Front Desk Reception & Check-In</td>
-                  <td><span className="badge badge-green">Active</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+      {/* Facility Information & Operational Status */}
+      <div className="card mb-3">
+        <div className="card-header">
+          <h2 className="card-title">Facility Information & Operational Status</h2>
+        </div>
+        <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginBottom: '1rem' }}>
+          Current operating state of FitStudio facility zones:
+        </p>
+        <div className="table-container">
+          <table className="table">
+            <thead>
+              <tr>
+                <th>Facility Area</th>
+                <th>Operational Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Gym Floor & Resistance Racks</td>
+                <td><span className="badge badge-green">Operational</span></td>
+              </tr>
+              <tr>
+                <td>Cardio & Functional Turf Studio</td>
+                <td><span className="badge badge-green">Operational</span></td>
+              </tr>
+              <tr>
+                <td>Locker Rooms & Steam Recovery</td>
+                <td><span className="badge badge-green">Open</span></td>
+              </tr>
+              <tr>
+                <td>Front Desk Reception & Check-In</td>
+                <td><span className="badge badge-green">Active</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
 
