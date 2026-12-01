@@ -13,8 +13,14 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     // Find all payments made by a specific gym member
     List<Payment> findByMemberId(Long memberId);
 
+    // Find all payments made by a specific gym member, newest first
+    List<Payment> findByMemberIdOrderByPaymentDateDesc(Long memberId);
+
     // Find all payments made by a specific username
     List<Payment> findByUsername(String username);
+
+    // Find all payments made by a username (case-insensitive), newest first
+    List<Payment> findByUsernameIgnoreCaseOrderByPaymentDateDesc(String username);
 
     // Find a payment by its generated invoice number
     Optional<Payment> findByInvoiceNumber(String invoiceNumber);

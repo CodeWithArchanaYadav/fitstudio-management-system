@@ -10,7 +10,10 @@
  *   Authorization: Bearer <token>
  */
 
-const API_BASE_URL = ((typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) || 'http://localhost:6967/api').replace(/\/$/, '');
+const API_BASE_URL = (
+  (typeof import.meta !== 'undefined' && import.meta.env && import.meta.env.VITE_API_BASE_URL) ||
+  'http://localhost:6967/api'
+).replace(/\/$/, '');
 const TOKEN_KEY = 'fitstudio_token';
 const USER_KEY = 'fitstudio_user';
 const TIMEOUT_MS = 10000;
@@ -240,7 +243,13 @@ function fromBackendPlan(p) {
 }
 
 const mapData = (promise, fn) =>
-  promise.then((res) => (res.success && Array.isArray(res.data) ? { ...res, data: res.data.map(fn) } : res.success && res.data ? { ...res, data: fn(res.data) } : res));
+  promise.then((res) =>
+    res.success && Array.isArray(res.data)
+      ? { ...res, data: res.data.map(fn) }
+      : res.success && res.data
+      ? { ...res, data: fn(res.data) }
+      : res
+  );
 
 // ---------------------------------------------------------------------------
 // Public API
@@ -288,7 +297,17 @@ export const api = {
   getTrainers: () => request('/staff?role=TRAINER'),
   getReceptionists: () => request('/staff?role=RECEPTIONIST'),
   createTrainer: (t) =>
-    request('/staff', json('POST', { name: t.name ?? t.fullName, email: t.email, phone: String(t.phone ?? '').replace(/\D/g, ''), password: t.password, role: 'TRAINER', status: t.status || 'Active' })),
+    request(
+      '/staff',
+      json('POST', {
+        name: t.name ?? t.fullName,
+        email: t.email,
+        phone: String(t.phone ?? '').replace(/\D/g, ''),
+        password: t.password,
+        role: 'TRAINER',
+        status: t.status || 'Active',
+      })
+    ),
 
   // ----- Check-ins (ADMIN / RECEPTIONIST) ----------------------------------
   checkIn: (memberId) => request(`/checkins/${memberId}`, { method: 'POST' }),
@@ -330,10 +349,12 @@ export const api = {
   getMyTrainer: () => request('/me/trainer'),
   getMyWorkouts: () => request('/me/workouts'),
 
-  // ----- Payments (connected to backend /api/payments) --------------------
+  // ----- Payments (connected to backend /api/payments & /api/payment) -----
   getPayments: () => request('/payments'),
   getPaymentsByMember: (memberId) => request(`/payments/member/${memberId}`),
   recordPayment: (payment) => request('/payments', json('POST', payment)),
+  createPaymentOrder: (orderPayload) => request('/payment/create-order', json('POST', orderPayload)),
+  verifyPayment: (verificationPayload) => request('/payment/verify', json('POST', verificationPayload)),
 };
 
 export default api;

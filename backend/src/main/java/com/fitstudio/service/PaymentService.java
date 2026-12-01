@@ -2,8 +2,10 @@ package com.fitstudio.service;
 
 import com.fitstudio.dto.OrderRequest;
 import com.fitstudio.dto.PaymentVerificationRequest;
+import com.fitstudio.model.Member;
 import com.fitstudio.model.Payment;
 import com.fitstudio.repository.PaymentRepository;
+import com.fitstudio.repository.Repositories.MemberRepository;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 import com.razorpay.Utils;
@@ -12,10 +14,14 @@ import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
-import com.fitstudio.repository.Repositories.MemberRepository;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 public class PaymentService {
@@ -46,7 +52,7 @@ public class PaymentService {
     // 1. Create order on Razorpay
     public Order createOrder(OrderRequest orderRequest) throws Exception {
         JSONObject options = new JSONObject();
-        options.put("amount", orderRequest.getAmount()); // amount in the smallest currency unit (paise)
+        options.put("amount", orderRequest.getAmount()); // amount in smallest currency unit (paise)
         options.put("currency", orderRequest.getCurrency());
         options.put("receipt", "txn_" + System.currentTimeMillis());
 
@@ -68,50 +74,48 @@ public class PaymentService {
         }
     }
 
-    // 3. Save successful payment to database
+    // 3. Save successful payment to database with live user, actual amount, fresh timestamp, and unique invoice
     public void saveSuccessfulPayment(PaymentVerificationRequest request, String username) {
         try {
+            if (username == null || username.isBlank() || username.equalsIgnoreCase("Guest")) {
+                throw new IllegalArgumentException("Authenticated user identifier is required to save payment.");
+            }
+
+            String activeUser = username.trim();
             Payment payment = new Payment();
+
+            payment.setUsername(activeUser);
+            payment.setAmount(BigDecimal.valueOf(request.getAmount()));
+            payment.setPlanName(
+                    (request.getPlanName() != null && !request.getPlanName().isBlank())
+                            ? request.getPlanName().trim()
+                            : "Membership Plan"
+            );
+            payment.setStatus(
+                    (request.getStatus() != null && !request.getStatus().isBlank())
+                            ? request.getStatus().trim()
+                            : "Success"
+            );
+            payment.setPaymentMethod("Razorpay");
+
             payment.setRazorpayOrderId(request.getRazorpayOrderId());
             payment.setRazorpayPaymentId(request.getRazorpayPaymentId());
             payment.setRazorpaySignature(request.getRazorpaySignature());
-            
-            payment.setAmount(BigDecimal.valueOf(request.getAmount()));
-            payment.setPlanName(request.getPlanName() != null ? request.getPlanName() : "Membership Plan");
-            payment.setStatus(request.getStatus() != null ? request.getStatus() : "Success");
-            
-            // Set payment method to prevent null constraint errors
-            payment.setPaymentMethod("Razorpay");
 
-            // Dynamically assign active user or fallback gracefully
-            String activeUser = (username != null && !username.isBlank()) ? username : "Authenticated Member";
-            payment.setUsername(activeUser);
-            
+            // Fresh timestamp and unique invoice number for every transaction
             payment.setPaymentDate(LocalDateTime.now());
-            payment.setInvoiceNumber("INV-" + System.currentTimeMillis());
+            payment.setInvoiceNumber(generateUniqueInvoice());
 
-            // Safely attempt to link member ID
-            try {
-                if (memberRepository != null && activeUser != null) {
-                    Long memberId = memberRepository.findAll().stream()
-                        .filter(m -> (m.getEmail() != null && m.getEmail().equalsIgnoreCase(activeUser)) || 
-                                     (m.getName() != null && m.getName().equalsIgnoreCase(activeUser)))
-                        .map(com.fitstudio.model.Member::getId)
-                        .findFirst()
-                        .orElse(null);
+            // Link memberId if a matching member record exists for this user
+            findMemberByIdentifier(activeUser).ifPresent(member -> payment.setMemberId(member.getId()));
 
-                    if (memberId != null) {
-                        payment.setMemberId(memberId);
-                    }
-                }
-            } catch (Exception lookupEx) {
-                System.err.println("Non-critical member lookup warning: " + lookupEx.getMessage());
-            }
-
-            // Save payment record
             paymentRepository.save(payment);
-            System.out.println(">>> Payment successfully saved and verified!");
-
+            System.out.println(
+                    ">>> Saved payment | user=" + activeUser +
+                    " | amount=" + payment.getAmount() +
+                    " | invoice=" + payment.getInvoiceNumber() +
+                    " | date=" + payment.getPaymentDate()
+            );
         } catch (Exception e) {
             System.err.println(">>> Error in saveSuccessfulPayment: " + e.getMessage());
             e.printStackTrace();
@@ -119,26 +123,51 @@ public class PaymentService {
         }
     }
 
-    // 4. Fetch payment history for a user (Inclusive Fallback)
+    // 4. Fetch payment history strictly for the requested/authenticated user
     public List<Payment> getPaymentsForUser(String username) {
-        List<Payment> allPayments = paymentRepository.findAll();
-        
-        // If no records or guest, return everything
-        if (username == null || username.equalsIgnoreCase("Guest") || username.isBlank()) {
-            return allPayments;
+        if (username == null || username.isBlank() || username.equalsIgnoreCase("Guest")) {
+            return Collections.emptyList();
         }
 
-        // Filter payments matching the username/email
-        List<Payment> userPayments = allPayments.stream()
-                .filter(p -> (p.getUsername() != null && p.getUsername().equalsIgnoreCase(username)) ||
-                             (p.getMemberId() != null))
+        String normalizedUser = username.trim();
+        Long matchedMemberId = findMemberByIdentifier(normalizedUser)
+                .map(Member::getId)
+                .orElse(null);
+
+        return paymentRepository.findAll().stream()
+                .filter(p -> {
+                    boolean usernameMatches = p.getUsername() != null
+                            && p.getUsername().trim().equalsIgnoreCase(normalizedUser);
+                    boolean memberIdMatches = matchedMemberId != null
+                            && p.getMemberId() != null
+                            && p.getMemberId().equals(matchedMemberId);
+                    return usernameMatches || memberIdMatches;
+                })
+                .sorted(Comparator.comparing(
+                        Payment::getPaymentDate,
+                        Comparator.nullsLast(Comparator.reverseOrder())
+                ))
                 .toList();
+    }
 
-        // Fallback: if filtering yields 0 results but table has records, return all so it displays immediately
-        if (userPayments.isEmpty() && !allPayments.isEmpty()) {
-            return allPayments;
+    private Optional<Member> findMemberByIdentifier(String identifier) {
+        if (memberRepository == null || identifier == null || identifier.isBlank()) {
+            return Optional.empty();
         }
+        try {
+            String target = identifier.trim();
+            return memberRepository.findAll().stream()
+                    .filter(m -> (m.getEmail() != null && m.getEmail().trim().equalsIgnoreCase(target))
+                            || (m.getName() != null && m.getName().trim().equalsIgnoreCase(target)))
+                    .findFirst();
+        } catch (Exception lookupEx) {
+            System.err.println("Non-critical member lookup warning: " + lookupEx.getMessage());
+            return Optional.empty();
+        }
+    }
 
-        return userPayments;
+    private String generateUniqueInvoice() {
+        String suffix = UUID.randomUUID().toString().substring(0, 6).toUpperCase();
+        return "INV-" + System.currentTimeMillis() + "-" + suffix;
     }
 }
