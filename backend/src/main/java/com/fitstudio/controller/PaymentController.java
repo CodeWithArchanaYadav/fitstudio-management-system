@@ -15,8 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping({"/api/payment", "/api/payments"})
-@CrossOrigin(origins = {"http://localhost:5173", "http://localhost:5174"})
+
 public class PaymentController {
 
     @Autowired

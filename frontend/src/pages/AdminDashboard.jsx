@@ -9,8 +9,9 @@ import { api } from '../services/api';
  * Renders within the shared DashboardLayout.
  */
 function AdminDashboard() {
-  const [loading, setLoading] = useState(true);
+
   const [notice, setNotice] = useState('');
+
   const [stats, setStats] = useState({
     totalMembers: 0,
     activeMembers: 0,
@@ -144,8 +145,14 @@ function AdminDashboard() {
         </div>
       </div>
 
+<<<<<<< HEAD
       {/* Facility Status Card */}
       <div className="grid-2 mb-3">
+=======
+
+      <div className="grid-2">
+        {/* Facility Status Card */}
+>>>>>>> 698a8848580244b53612750c6e34524be4ba4704
         <div className="card" style={{ marginBottom: 0 }}>
           <div className="card-header">
             <h2 className="card-title">Facility Information & Operational Status</h2>

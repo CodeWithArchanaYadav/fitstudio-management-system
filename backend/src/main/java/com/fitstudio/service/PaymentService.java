@@ -9,7 +9,7 @@ import com.fitstudio.repository.Repositories.MemberRepository;
 import com.razorpay.Order;
 import com.razorpay.RazorpayClient;
 import com.razorpay.Utils;
-import jakarta.annotation.PostConstruct;
+// import jakarta.annotation.PostConstruct;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,27 +26,37 @@ import java.util.UUID;
 @Service
 public class PaymentService {
 
-    @Value("${razorpay.key.id}")
+    /* @Value("${razorpay.key.id}")
     private String keyId;
 
+<<<<<<< HEAD
     @Value("${razorpay.key.secret}")
     private String keySecret;
+=======
+    public PaymentService(
+            @Value("${RAZORPAY_KEY_ID:rzp_test_dummy123}") String keyId,
+            @Value("${RAZORPAY_KEY_SECRET:dummySecretKey123}") String keySecret) {
+        this.keyId = keyId;
+        this.keySecret = keySecret;
+    } */
+>>>>>>> 698a8848580244b53612750c6e34524be4ba4704
 
-    private RazorpayClient razorpayClient;
+ private final String keyId;
+    private final String keySecret;
+
+    private final RazorpayClient razorpayClient;
+
+    private final PaymentRepository paymentRepository;
+    private final MemberRepository memberRepository;
 
     @Autowired
-    private PaymentRepository paymentRepository;
+    public PaymentService(
+            @Value("${razorpay.key.id:${RAZORPAY_KEY_ID:rzp_test_dummy123}}")
+            String keyId,
 
-    @Autowired
-    private MemberRepository memberRepository;
+            @Value("${razorpay.key.secret:${RAZORPAY_KEY_SECRET:dummySecretKey123}}")
+            String keySecret,
 
-    @PostConstruct
-    public void init() {
-        try {
-            this.razorpayClient = new RazorpayClient(keyId, keySecret);
-        } catch (Exception e) {
-            System.err.println("Failed to initialize Razorpay client: " + e.getMessage());
-        }
     }
 
     // 1. Create order on Razorpay
