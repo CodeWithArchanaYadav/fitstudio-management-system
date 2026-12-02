@@ -85,8 +85,8 @@ function Login() {
         <div className="card" style={{ width: '100%', maxWidth: '440px', padding: '2rem' }}>
           {/* FitStudio Header */}
           <div style={{ textAlign: 'center', marginBottom: '1.75rem' }}>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 800, color: 'var(--color-text)', marginBottom: '0.25rem' }}>
-              Fit<span style={{ color: 'var(--color-primary)' }}>Studio</span>
+            <h1 style={{ margin: '0 0 0.25rem', lineHeight: 0 }}>
+              <img src="/logo-full.png" alt="FitStudio" style={{ height: '84px', width: 'auto', maxWidth: '100%' }} />
             </h1>
             <p style={{ color: 'var(--color-text-muted)', fontSize: '0.95rem' }}>
               Sign in to your gym account

@@ -77,7 +77,7 @@ export default function MembershipCheckout() {
           contact: '9876123450',
         },
         theme: {
-          color: '#2563eb',
+          color: '#1f5a3f',
         },
       };
 

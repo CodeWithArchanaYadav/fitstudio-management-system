@@ -4,28 +4,35 @@
    ========================================================================== */
 
 :root {
-  --color-primary: #2563eb;        /* Professional SaaS Blue */
-  --color-primary-hover: #1d4ed8;
-  --color-primary-light: #eff6ff;
-  --color-primary-dark: #1e40af;
+  --color-primary: #1f5a3f;        /* FitStudio green (same as home logo) */
+  --color-primary-hover: #173d2d;
+  --color-primary-light: #eaf3e7;
+  --color-primary-dark: #173d2d;
+  --color-accent: #d9ff3f;         /* Lime accent used on dark surfaces */
 
-  --color-bg: #f8fafc;              /* Slate-50 background */
-  --color-surface: #ffffff;         /* Pure white surface */
-  --color-surface-hover: #f1f5f9;
+  --color-bg: #f5f7f2;              /* Soft green-tinted background */
+  --color-surface: #ffffff;
+  --color-surface-hover: #edf1e9;
 
-  --color-text: #0f172a;            /* Slate-900 dark text */
-  --color-text-muted: #64748b;      /* Slate-500 secondary text */
-  --color-text-light: #94a3b8;      /* Slate-400 light text */
+  --color-text: #14251b;            /* Deep ink (home page text) */
+  --color-text-muted: #66736a;
+  --color-text-light: #9eafa2;
 
-  --color-border: #e2e8f0;          /* Slate-200 subtle border */
-  --color-border-dark: #cbd5e1;     /* Slate-300 darker border */
+  --color-border: #dfe5de;
+  --color-border-dark: #c9d8c8;
+
+  --color-dark: #0f1a13;            /* Black-green for topbar & sidebar */
+  --color-dark-2: #14231a;          /* Same as home footer */
+  --color-dark-border: rgba(255, 255, 255, 0.09);
+  --color-dark-text: #dce5dd;
+  --color-dark-muted: #9eafa2;
 
   --color-danger: #dc2626;
   --color-danger-light: #fee2e2;
   --color-warning: #d97706;
   --color-warning-light: #fef3c7;
-  --color-info: #0284c7;
-  --color-info-light: #e0f2fe;
+  --color-info: #1f5a3f;
+  --color-info-light: #eaf3e7;
 
   --font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
   --sidebar-width: 256px;
@@ -115,7 +122,7 @@ a {
   font-weight: 600;
   font-size: 0.95rem;
   padding: 0.6rem 1.2rem;
-  border-radius: 6px;
+  border-radius: 8px;
   border: 1px solid transparent;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease;
@@ -132,13 +139,13 @@ a {
 }
 
 .btn-secondary {
-  background-color: #f1f5f9;
+  background-color: #edf1e9;
   color: var(--color-text);
   border: 1px solid var(--color-border);
 }
 
 .btn-secondary:hover {
-  background-color: #e2e8f0;
+  background-color: #dfe5de;
 }
 
 .btn-outline {
@@ -173,9 +180,10 @@ a {
 .card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 1.25rem;
   margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(20, 37, 27, 0.05);
 }
 
 .card-header {
@@ -196,8 +204,8 @@ a {
 /* Notice / Alert Banners */
 .notice-box {
   background-color: var(--color-info-light);
-  border: 1px solid #bae6fd;
-  color: #0369a1;
+  border: 1px solid #c9d8c8;
+  color: #173d2d;
   padding: 0.85rem 1rem;
   border-radius: 6px;
   margin-bottom: 1.25rem;
@@ -247,7 +255,7 @@ a {
 .form-select:focus,
 .form-textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 2px var(--color-primary-light);
+  box-shadow: 0 0 0 3px rgba(31, 90, 63, 0.18);
 }
 
 .form-help {
@@ -273,7 +281,7 @@ a {
 }
 
 .table th {
-  background-color: #f8fafc;
+  background-color: #f1f5ee;
   color: var(--color-text-muted);
   font-weight: 600;
   padding: 0.75rem 1rem;
@@ -291,7 +299,7 @@ a {
 }
 
 .table tr:hover td {
-  background-color: #f8fafc;
+  background-color: #f5f7f2;
 }
 
 /* Badges */
@@ -309,13 +317,13 @@ a {
 }
 
 .badge-gray {
-  background-color: #e2e8f0;
-  color: #475569;
+  background-color: #e7ece6;
+  color: #4b5a50;
 }
 
 .badge-blue {
-  background-color: var(--color-info-light);
-  color: #0369a1;
+  background-color: var(--color-dark-2);
+  color: var(--color-accent);
 }
 
 .badge-warning {
@@ -385,8 +393,8 @@ a {
 .dashboard-topbar {
   height: 64px;
   min-height: 64px;
-  background-color: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-dark);
+  border-bottom: 1px solid var(--color-dark-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -408,14 +416,14 @@ a {
 .dashboard-brand {
   font-size: 1.35rem;
   font-weight: 800;
-  color: var(--color-text);
+  color: #ffffff;
   display: flex;
   align-items: center;
   letter-spacing: -0.02em;
 }
 
 .dashboard-brand span {
-  color: var(--color-primary);
+  color: var(--color-accent);
 }
 
 .dashboard-role-badge {
@@ -425,9 +433,9 @@ a {
   letter-spacing: 0.05em;
   padding: 0.25rem 0.65rem;
   border-radius: 9999px;
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
-  border: 1px solid #bfdbfe;
+  background-color: rgba(217, 255, 63, 0.12);
+  color: var(--color-accent);
+  border: 1px solid rgba(217, 255, 63, 0.35);
 }
 
 .dashboard-topbar-right {
@@ -446,14 +454,14 @@ a {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
+  background-color: var(--color-primary);
+  color: #ffffff;
   font-weight: 700;
   font-size: 0.88rem;
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #bfdbfe;
+  border: 2px solid var(--color-accent);
   flex-shrink: 0;
 }
 
@@ -466,26 +474,26 @@ a {
 .dashboard-user-name {
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--color-text);
+  color: #ffffff;
   white-space: nowrap;
 }
 
 .dashboard-user-role {
   font-size: 0.74rem;
-  color: var(--color-text-muted);
+  color: var(--color-dark-muted);
   font-weight: 500;
 }
 
 .dashboard-user-email {
   font-size: 0.72rem;
-  color: var(--color-text-light);
+  color: var(--color-dark-muted);
   white-space: nowrap;
 }
 
 .dashboard-logout-btn {
   background-color: transparent;
-  border: 1px solid var(--color-border);
-  color: var(--color-text-muted);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--color-dark-text);
   padding: 0.4rem 0.75rem;
   font-size: 0.82rem;
   font-weight: 500;
@@ -498,9 +506,9 @@ a {
 }
 
 .dashboard-logout-btn:hover {
-  background-color: var(--color-danger-light);
-  border-color: #fca5a5;
-  color: var(--color-danger);
+  background-color: rgba(220, 38, 38, 0.15);
+  border-color: rgba(252, 165, 165, 0.6);
+  color: #fca5a5;
 }
 
 .dashboard-layout {
@@ -513,8 +521,8 @@ a {
 
 .sidebar {
   width: var(--sidebar-width);
-  background-color: var(--color-surface);
-  border-right: 1px solid var(--color-border);
+  background-color: var(--color-dark-2);
+  border-right: 1px solid var(--color-dark-border);
   padding: 1.25rem 0.85rem;
   flex-shrink: 0;
   height: 100%;
@@ -528,7 +536,7 @@ a {
 .sidebar-title {
   font-size: 0.72rem;
   font-weight: 700;
-  color: var(--color-text-muted);
+  color: var(--color-dark-muted);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin-bottom: 0.75rem;
@@ -550,27 +558,27 @@ a {
   border-radius: 6px;
   font-size: 0.9rem;
   font-weight: 500;
-  color: var(--color-text-muted);
+  color: var(--color-dark-text);
   transition: all 0.15s ease;
   border-left: 3px solid transparent;
 }
 
 .sidebar-link:hover {
-  background-color: var(--color-surface-hover);
-  color: var(--color-text);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
 }
 
 .sidebar-link.active {
-  background-color: var(--color-primary-light);
-  color: var(--color-primary-dark);
+  background-color: rgba(217, 255, 63, 0.10);
+  color: var(--color-accent);
   font-weight: 600;
-  border-left-color: var(--color-primary);
+  border-left-color: var(--color-accent);
 }
 
 .sidebar-footer {
   margin-top: auto;
   padding-top: 1rem;
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-dark-border);
 }
 
 .dashboard-main {
@@ -603,14 +611,17 @@ a {
 .stat-card {
   background-color: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 1.25rem 1.4rem;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: 0 1px 3px rgba(20, 37, 27, 0.05);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .stat-card:hover {
   border-color: var(--color-border-dark);
+  border-top-color: var(--color-primary);
+  box-shadow: 0 6px 18px rgba(20, 37, 27, 0.08);
 }
 
 .stat-label {
@@ -659,7 +670,7 @@ a {
     width: 280px;
     max-width: 85vw;
     z-index: 100;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.35), 0 8px 10px -6px rgba(0, 0, 0, 0.25);
     transform: translateX(-100%);
     transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   }
@@ -674,7 +685,7 @@ a {
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: rgba(15, 23, 42, 0.4);
+    background-color: rgba(15, 26, 19, 0.55);
     z-index: 90;
     backdrop-filter: blur(2px);
   }
@@ -699,7 +710,7 @@ a {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(15, 23, 42, 0.5);
+  background-color: rgba(15, 26, 19, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -753,4 +764,24 @@ a {
 
 .mobile-sidebar-toggle:hover {
   background-color: var(--color-surface-hover);
+}
+
+/* Brand logo image */
+.brand-logo {
+  display: block;
+  width: auto;
+}
+
+.nav-logo {
+  height: 56px;
+}
+
+.dashboard-brand {
+  background-color: #ffffff;
+  padding: 3px 12px;
+  border-radius: 8px;
+}
+
+.dashboard-logo {
+  height: 42px;
 }

@@ -14,7 +14,7 @@ function Navbar() {
     <header className="navbar">
       <div className="nav-container">
         <Link to="/" className="nav-brand">
-          Fit<span>Studio</span>
+          <img src="/logo-full.png" alt="FitStudio" className="brand-logo nav-logo" />
         </Link>
         <nav aria-label="Main Navigation">
           <ul className="nav-links">

@@ -142,7 +142,7 @@ function Home() {
 
         <section className="fh-bottom-cta"><div><span className="fh-overline">YOUR NEXT CHAPTER STARTS HERE</span><h2>Show up for yourself.</h2><p>Visit FitStudio and take the first step toward your fitness goals.</p></div><a className="fh-btn fh-btn-dark" href={gymTelHref}>Contact FitStudio <ArrowUpRight size={17} aria-hidden="true" /></a></section>
       </main>
-      <footer className="fh-footer"><Link to="/" className="fh-footer-brand">FIT<span>STUDIO</span></Link><p>Gym & Fitness Studio Management System</p><div className="fh-footer-links"><a href="#management">Management</a><a href="#facilities">Facilities</a><a href="#hours">Hours</a><a href="#contact">Contact</a><Link to="/login">Sign in</Link></div><small>© {currentYear} FitStudio. All rights reserved.</small></footer>
+      <footer className="fh-footer"><Link to="/" className="fh-footer-brand"><img src="/logo-full.png" alt="FitStudio" className="brand-logo" /></Link><p>Gym & Fitness Studio Management System</p><div className="fh-footer-links"><a href="#management">Management</a><a href="#facilities">Facilities</a><a href="#hours">Hours</a><a href="#contact">Contact</a><Link to="/login">Sign in</Link></div><small>© {currentYear} FitStudio. All rights reserved.</small></footer>
     </div>
   );
 }

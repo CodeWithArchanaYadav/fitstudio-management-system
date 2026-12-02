@@ -83,13 +83,13 @@ function DashboardLayout({ role }) {
             aria-label="Toggle navigation drawer"
             style={{
               background: 'transparent',
-              border: '1px solid var(--color-border)',
+              border: '1px solid rgba(255, 255, 255, 0.18)',
               borderRadius: '6px',
               padding: '0.35rem 0.6rem',
               cursor: 'pointer',
               fontSize: '1rem',
               lineHeight: 1,
-              color: 'var(--color-text)',
+              color: '#ffffff',
             }}
             className="mobile-header-toggle"
           >
@@ -97,7 +97,7 @@ function DashboardLayout({ role }) {
           </button>
 
           <Link to={roleHomePath} className="dashboard-brand">
-            Fit<span>Studio</span>
+            <img src="/logo-full.png" alt="FitStudio" className="brand-logo dashboard-logo" />
           </Link>
 
           <span className="dashboard-role-badge">

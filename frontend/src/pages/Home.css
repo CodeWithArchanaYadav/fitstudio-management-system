@@ -985,3 +985,15 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Footer logo image (white badge on the dark footer) */
+.fit-home .fh-footer-brand {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.fit-home .fh-footer-brand .brand-logo {
+  height: 44px;
+}
