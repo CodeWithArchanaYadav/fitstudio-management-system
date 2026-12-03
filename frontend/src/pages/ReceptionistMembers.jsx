@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../services/api';
+import { registerMemberWithCredentialEmail } from '../services/emailService';
 
 /**
  * ReceptionistMembers Page
@@ -20,6 +21,8 @@ function ReceptionistMembers() {
   const [editFormData, setEditFormData] = useState({ phone: '', emergencyContact: '', address: '' });
   const [notice, setNotice] = useState({ type: '', text: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitLabel, setSubmitLabel] = useState('Registering...');
+  const submittingRef = useRef(false);
 
   const loadMembers = useCallback(async () => {
     const [mRes, tRes, pRes] = await Promise.all([
@@ -85,34 +88,57 @@ function ReceptionistMembers() {
 
   const handleRegisterOfflineMember = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || isSubmitting) {
+      return;
+    }
     setNotice({ type: '', text: '' });
 
     if (!validate()) return;
 
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitLabel('Registering...');
 
-    const res = await api.createMember(formData);
-    if (!res.success) {
-      setNotice({ type: 'error', text: res.error || 'Could not register the member.' });
+    try {
+      const result = await registerMemberWithCredentialEmail(formData, {
+        onStageChange: setSubmitLabel,
+      });
+
+      if (!result.memberCreated) {
+        setNotice({ type: 'error', text: result.error });
+        return;
+      }
+
+      await loadMembers();
+
+      const memberName = result.member.fullName || formData.fullName.trim();
+      const memberEmail = result.member.email || formData.email.trim();
+
+      if (result.emailSent) {
+        setNotice({
+          type: 'info',
+          text: `Registered ${memberName} with member ID ${result.member.id}. Login credentials have been sent to ${memberEmail}. Member record is now active and ready for personal trainer assignment.`,
+        });
+      } else {
+        setNotice({
+          type: 'warning',
+          text: `Registered ${memberName} with member ID ${result.member.id}, but the credential email could not be sent (${result.emailError || 'email service error'}). Member record is active—please share the login credentials manually without re-creating the account.`,
+        });
+      }
+
+      setFormData({
+        fullName: '',
+        email: '',
+        phone: '',
+        plan: activePlans[0]?.name || 'Standard Pro Plan',
+        password: '',
+      });
+      setShowAddForm(false);
+    } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
-      return;
+      setSubmitLabel('Registering...');
     }
-
-    await loadMembers();
-    setNotice({
-      type: 'info',
-      text: `Registered ${res.data.fullName} with member ID ${res.data.id}. Member record is now active and ready for personal trainer assignment.`,
-    });
-
-    setFormData({
-      fullName: '',
-      email: '',
-      phone: '',
-      plan: activePlans[0]?.name || 'Standard Pro Plan',
-      password: '',
-    });
-    setShowAddForm(false);
-    setIsSubmitting(false);
   };
 
   const handleOpenEdit = (member) => {
@@ -301,7 +327,7 @@ function ReceptionistMembers() {
 
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
               <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                {isSubmitting ? 'Registering...' : 'Submit Registration'}
+                {isSubmitting ? submitLabel : 'Submit Registration'}
               </button>
               <button
                 type="button"

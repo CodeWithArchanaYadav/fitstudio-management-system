@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { api } from '../services/api';
+import { registerMemberWithCredentialEmail } from '../services/emailService';
 
 /**
  * AdminMembers Page
@@ -42,6 +43,8 @@ function AdminMembers() {
   });
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitLabel, setSubmitLabel] = useState('Registering...');
+  const submittingRef = useRef(false);
 
   const activePlans = plans;
 
@@ -73,29 +76,53 @@ function AdminMembers() {
 
   const handleFormSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || isSubmitting) {
+      return;
+    }
     setStatusNotice({ type: '', text: '' });
 
     if (!validate()) {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
+    setSubmitLabel('Registering...');
 
-    const res = await api.createMember(formData);
-    if (!res.success) {
-      setStatusNotice({ type: 'error', text: res.error || 'Could not register the member.' });
+    try {
+      const result = await registerMemberWithCredentialEmail(formData, {
+        onStageChange: setSubmitLabel,
+      });
+
+      if (!result.memberCreated) {
+        setStatusNotice({ type: 'error', text: result.error });
+        return;
+      }
+
+      await loadMembers();
+
+      const memberName = result.member.fullName || formData.fullName.trim();
+      const memberEmail = result.member.email || formData.email.trim();
+
+      if (result.emailSent) {
+        setStatusNotice({
+          type: 'success',
+          text: `Member ${memberName} registered with ID ${result.member.id}. Login credentials have been sent to ${memberEmail}.`,
+        });
+      } else {
+        setStatusNotice({
+          type: 'warning',
+          text: `Member ${memberName} was registered with ID ${result.member.id}, but the credential email could not be sent (${result.emailError || 'email service error'}). Please share the login credentials manually without re-creating the account.`,
+        });
+      }
+
+      setFormData({ fullName: '', email: '', phone: '', plan: activePlans[0]?.name || 'Standard Pro Plan', password: '' });
+      setShowAddForm(false);
+    } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
-      return;
+      setSubmitLabel('Registering...');
     }
-
-    await loadMembers();
-    setStatusNotice({
-      type: 'success',
-      text: `Member ${res.data.fullName} registered with ID ${res.data.id}.`,
-    });
-    setFormData({ fullName: '', email: '', phone: '', plan: activePlans[0]?.name || 'Standard Pro Plan', password: '' });
-    setShowAddForm(false);
-    setIsSubmitting(false);
   };
 
   const filteredMembers = members.filter((m) => {
@@ -141,7 +168,13 @@ function AdminMembers() {
 
       {statusNotice.text && (
         <div
-          className={`notice-box ${statusNotice.type === 'success' ? 'notice-box' : 'notice-error'}`}
+          className={`notice-box ${
+            statusNotice.type === 'error'
+              ? 'notice-error'
+              : statusNotice.type === 'warning'
+              ? 'notice-warning'
+              : 'notice-box'
+          }`}
           style={{ marginBottom: '1.25rem' }}
         >
           {statusNotice.text}
@@ -257,7 +290,7 @@ function AdminMembers() {
 
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: '1rem' }}>
               <button type="submit" className="btn btn-primary" disabled={isSubmitting}>
-                {isSubmitting ? 'Registering...' : 'Submit Registration'}
+                {isSubmitting ? submitLabel : 'Submit Registration'}
               </button>
               <button
                 type="button"
