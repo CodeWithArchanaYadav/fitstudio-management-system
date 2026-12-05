@@ -180,10 +180,10 @@ The frontend provides demo access to all four user roles without requiring a run
 
 | Role | Demo Email |
 |---|---|
-| Admin | owner@fitstudio.com |
-| Receptionist | reception@fitstudio.com |
-| Trainer | trainer.marcus@fitstudio.com |
-| Member | alex.member@fitstudio.com |
+| Admin |  owner@fitstudio.com |
+| Receptionist |  reception@fitstudio.com |
+| Trainer |  trainer.marcus@fitstudio.com |
+| Member |  alex.member@fitstudio.com |
 
 You can also switch between roles using the dashboard's role switcher in demo mode.
 
