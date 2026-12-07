@@ -1,4 +1,4 @@
-# 🏋️ FitStudio – Gym & Fitness Studio Management System
+# 🏋️ FitStudio – Gym & Fitness Management System
 
 **FitStudio** is a full-stack web-based Gym & Fitness Studio Management System designed to simplify gym operations and provide a seamless experience for gym owners, receptionists, fitness trainers, and members.
 
